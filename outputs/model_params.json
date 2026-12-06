@@ -1,0 +1,10 @@
+{
+  "beta": 0.344468,
+  "gamma": 0.072224,
+  "N_efektif": 128197.64,
+  "I0": 503.0,
+  "R0_init": 45.0,
+  "reproduction_number": 4.7694,
+  "rmse_infected": 2600.07,
+  "rmse_removed": 38027.28
+}
