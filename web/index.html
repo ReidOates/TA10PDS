@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>TA-10 · Simulasi SIR COVID-19 China (RK4)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = { theme: { extend: { fontFamily: { sans: ["Inter", "sans-serif"], mono: ["JetBrains Mono", "monospace"] } } } };
+  </script>
+  <style>
+    input[type="range"] { accent-color: #0f766e; }
+    [data-h][aria-pressed="true"] { background: #0f766e; color: #fff; border-color: #0f766e; }
+    :focus-visible { outline: 2px solid #0f766e; outline-offset: 2px; }
+  </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased">
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-end justify-between gap-2 px-4 py-5 sm:px-6">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wider text-teal-700">TA-10 · Pemodelan &amp; Simulasi</p>
+        <h1 class="text-xl font-bold text-slate-900 sm:text-2xl">Simulasi COVID-19 China — Model SIR + RK4 Manual</h1>
+      </div>
+      <p class="text-sm text-slate-500">Data: 22 Jan – 30 Apr 2020 (100 hari) · I₀ = 503 · R₀(t=0) = 45</p>
+    </div>
+  </header>
+
+  <main class="mx-auto grid max-w-7xl gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[320px_1fr]">
+    <!-- Panel kontrol -->
+    <aside class="space-y-6">
+      <section class="rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="ctrl-title">
+        <h2 id="ctrl-title" class="mb-4 text-sm font-semibold text-slate-900">Parameter Model</h2>
+
+        <div class="space-y-5">
+          <div>
+            <div class="flex justify-between text-sm"><label for="beta" class="font-medium">β — laju penularan</label><span id="betaVal" class="font-mono text-teal-700"></span></div>
+            <input id="beta" type="range" min="0.05" max="1" step="0.0001" class="mt-2 w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm"><label for="gamma" class="font-medium">γ — laju pemulihan</label><span id="gammaVal" class="font-mono text-teal-700"></span></div>
+            <input id="gamma" type="range" min="0.01" max="0.5" step="0.0001" class="mt-2 w-full" />
+          </div>
+          <div>
+            <div class="flex justify-between text-sm"><label for="N" class="font-medium">N — populasi efektif</label><span id="nVal" class="font-mono text-teal-700"></span></div>
+            <input id="N" type="range" min="60000" max="250000" step="500" class="mt-2 w-full" />
+          </div>
+          <div>
+            <p class="text-sm font-medium" id="h-label">Step size h (hari)</p>
+            <div class="mt-2 grid grid-cols-2 gap-2" role="group" aria-labelledby="h-label">
+              <button data-h="0.1" class="min-h-[44px] rounded-lg border border-slate-300 font-mono text-sm transition-colors hover:bg-slate-100">h = 0.1</button>
+              <button data-h="1" class="min-h-[44px] rounded-lg border border-slate-300 font-mono text-sm transition-colors hover:bg-slate-100">h = 1.0</button>
+            </div>
+          </div>
+          <button id="reset" class="min-h-[44px] w-full rounded-lg bg-slate-900 text-sm font-medium text-white transition-colors hover:bg-slate-700">Reset ke Parameter Optimal</button>
+          <p class="text-xs text-slate-500">Optimal: β = 0.3445, γ = 0.0722, N = 128.198, h = 0.1</p>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5" aria-labelledby="eq-title">
+        <h2 id="eq-title" class="mb-3 text-sm font-semibold text-slate-900">Persamaan Model</h2>
+        <div class="space-y-1 rounded-lg bg-slate-50 p-3 font-mono text-[13px] leading-relaxed">
+          <p>dS/dt = −β·S·I / N</p>
+          <p>dI/dt = &nbsp;β·S·I / N − γ·I</p>
+          <p>dR/dt = &nbsp;γ·I</p>
+        </div>
+        <h3 class="mb-2 mt-4 text-xs font-semibold uppercase tracking-wider text-slate-500">Runge-Kutta Orde 4</h3>
+        <div class="space-y-1 rounded-lg bg-slate-50 p-3 font-mono text-[13px] leading-relaxed">
+          <p>k₁ = f(tₙ, yₙ)</p>
+          <p>k₂ = f(tₙ + h/2, yₙ + h·k₁/2)</p>
+          <p>k₃ = f(tₙ + h/2, yₙ + h·k₂/2)</p>
+          <p>k₄ = f(tₙ + h, yₙ + h·k₃)</p>
+          <p>yₙ₊₁ = yₙ + h/6·(k₁ + 2k₂ + 2k₃ + k₄)</p>
+        </div>
+        <p class="mt-3 text-xs text-slate-500">Kondisi awal: S₀ = N − I₀ − R₀, I₀ = 503, R₀ = 45, t = 0…99.</p>
+      </section>
+    </aside>
+
+    <!-- Hasil -->
+    <div class="space-y-6">
+      <section class="grid gap-4 sm:grid-cols-3" aria-label="Indikator utama" aria-live="polite">
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">RMSE (I vs Active)</p>
+          <p id="kpiRmse" class="mt-2 font-mono text-2xl font-semibold text-slate-900"></p>
+          <p id="kpiRmsePct" class="mt-1 text-xs text-slate-500"></p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-semibold tracking-wide text-slate-500">BILANGAN REPRODUKSI R₀ = β/γ</p>
+          <p id="kpiR0" class="mt-2 font-mono text-2xl font-semibold text-slate-900"></p>
+          <span id="kpiR0Status"></span>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-white p-5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">Puncak Kasus Aktif (Model)</p>
+          <p id="kpiPeak" class="mt-2 font-mono text-2xl font-semibold text-slate-900"></p>
+          <p id="kpiPeakDay" class="mt-1 text-xs text-slate-500"></p>
+        </div>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-sm font-semibold text-slate-900">Validasi Model: Data Aktif vs I(t) RK4</h2>
+        <p class="mb-3 text-xs text-slate-500">Titik = data asli kasus aktif; garis = solusi numerik kompartemen I.</p>
+        <div class="h-72 sm:h-80"><canvas id="fitChart" role="img" aria-label="Grafik data kasus aktif dan kurva model I"></canvas></div>
+      </section>
+
+      <section class="rounded-xl border border-slate-200 bg-white p-5">
+        <h2 class="text-sm font-semibold text-slate-900">Dinamika Kompartemen S, I, R</h2>
+        <p class="mb-3 text-xs text-slate-500">S + I + R = N konstan sepanjang simulasi.</p>
+        <div class="h-72 sm:h-80"><canvas id="sirChart" role="img" aria-label="Grafik kompartemen S, I, dan R"></canvas></div>
+      </section>
+
+      <section class="rounded-xl border border-teal-200 bg-teal-50/60 p-5" aria-labelledby="int-title">
+        <h2 id="int-title" class="mb-2 text-sm font-semibold text-teal-900">Interpretasi Parameter</h2>
+        <ul id="interpret" class="list-disc space-y-1.5 pl-5 text-sm text-slate-700"></ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="pb-8 text-center text-xs text-slate-400">TA-10 ModSim · Solver RK4 ditulis manual (src/rk4.js), tanpa library ODE.</footer>
+
+  <script src="src/data.js"></script>
+  <script src="src/rk4.js"></script>
+  <script src="src/app.js"></script>
+</body>
+</html>
