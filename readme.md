@@ -58,6 +58,3 @@ Proyek ini merupakan implementasi **Tugas Akhir 10 (Praktikum Pemodelan dan Simu
 3. Buka dan jalankan seluruh sel di `notebooks/TA10_SIR_COVID19_China.ipynb`.
 
 ---
-
-## Dokumentasi Video
-- **Link Video Penjelasan (YouTube):** [Link Video YouTube]
